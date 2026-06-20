@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/loop で回す Instagram・Threads 自動運用 — 1枚まとめ（ClaudeCodeチャンネル）</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ===== セマンティックトークン（テーマはこの :root 値だけ差し替え）===== */
+  :root{
+    --brand:#D9774F; --brand-deep:#C15640; --brand-soft:rgba(217,119,79,.12); --brand-line:rgba(217,119,79,.30);
+    --accent:#D9774F; --accent-deep:#B24E33; --accent-soft:rgba(217,119,79,.16);
+    --bg:#F1ECE3; --paper:#FBF8F2; --ink:#2A2620; --ink-mid:#6E6557; --ink-sub:#A39A8B; --line:#E4D9C7;
+    --head:'M PLUS Rounded 1c';
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:'Noto Sans JP',-apple-system,'Hiragino Sans','Yu Gothic',sans-serif;line-height:1.7;}
+  .doc{max-width:880px;margin:0 auto;background:var(--paper);box-shadow:0 0 60px rgba(0,0,0,.10);overflow:hidden;}
+  .draft-tag{background:var(--brand-deep);color:#fff;font-size:12px;font-weight:700;text-align:center;padding:7px;letter-spacing:.4px;}
+  /* hero */
+  .hero{position:relative;background:linear-gradient(160deg,var(--brand-soft) 0%,var(--bg) 70%);padding:50px 52px 44px;border-bottom:3px solid var(--brand-line);overflow:hidden;}
+  .hero .coin{position:absolute;width:160px;height:160px;border-radius:50%;background:var(--accent);opacity:.15;top:-52px;right:-36px;}
+  .hero .chan{display:inline-flex;align-items:center;gap:12px;margin-bottom:18px;}
+  .hero .chan img{width:50px;height:50px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.16);}
+  .hero .chan b{font-family:var(--head);font-weight:900;color:var(--brand-deep);font-size:17px;}
+  .hero .chan b small{display:block;font-size:11px;color:var(--ink-mid);font-weight:500;letter-spacing:.4px;}
+  .eyebrow{font-family:var(--head);font-weight:900;color:var(--brand-deep);letter-spacing:2px;font-size:13px;display:inline-flex;align-items:center;gap:9px;margin-bottom:12px;}
+  .eyebrow::before{content:'</>';background:var(--accent);color:var(--ink);border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;}
+  h1{font-family:var(--head);font-weight:900;font-size:40px;line-height:1.25;color:var(--ink);}
+  h1 .hl{color:var(--brand-deep);}
+  .hero p.sub{font-size:18px;color:var(--ink-mid);font-weight:700;margin-top:14px;max-width:660px;}
+  .meta{margin-top:20px;display:flex;gap:9px;flex-wrap:wrap;}
+  .meta span{background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:6px 15px;font-size:13px;font-weight:700;color:var(--ink-mid);}
+  .meta span.k{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);}
+  /* toc */
+  .tocbar{background:var(--brand-soft);border-bottom:1px solid var(--line);padding:16px 52px;display:flex;flex-wrap:wrap;gap:8px;}
+  .tocbar a{font-size:13px;font-weight:700;color:var(--brand-deep);text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 13px;}
+  .tocbar a:hover{border-color:var(--brand);}
+  /* section */
+  section{padding:40px 52px;border-bottom:1px solid var(--line);}
+  .sec-h{display:flex;align-items:center;gap:13px;margin-bottom:22px;}
+  .sec-h .no{flex-shrink:0;width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--ink);font-family:var(--head);font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 var(--accent-deep);}
+  .sec-h h2{font-family:var(--head);font-weight:900;font-size:25px;color:var(--ink);}
+  p.body{font-size:16px;color:var(--ink);margin-bottom:12px;}
+  p.note{font-size:13px;color:var(--ink-mid);} .hl{color:var(--brand-deep);font-weight:700;} .hl-a{color:var(--accent-deep);font-weight:700;}
+  .lead{font-size:17px;color:var(--ink-mid);font-weight:700;}
+  /* TL;DR */
+  .tldr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;}
+  .tldr .t{background:var(--bg);border:1.5px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:16px 15px;}
+  .tldr .t .k{font-family:var(--head);font-weight:900;color:var(--ink);font-size:13px;margin-bottom:6px;}
+  .tldr .t p{font-size:14px;font-weight:700;color:var(--ink);line-height:1.5;}
+  /* lists */
+  .bullets{list-style:none;} .bullets li{font-size:16px;font-weight:700;color:var(--ink);padding:10px 0 10px 30px;position:relative;border-bottom:1px solid var(--line);}
+  .bullets li::before{content:'';position:absolute;left:2px;top:50%;transform:translateY(-50%);width:11px;height:11px;border-radius:50%;background:var(--accent);}
+  .checks{list-style:none;} .checks li{font-size:15px;color:var(--ink);padding:7px 0 7px 26px;position:relative;}
+  .checks li::before{content:'✔';position:absolute;left:2px;color:var(--brand);font-weight:900;}
+  /* 2-col */
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;}
+  .imgbox{border:2px dashed var(--brand-line);border-radius:12px;background:var(--brand-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--brand-deep);font-weight:700;text-align:center;padding:18px;min-height:170px;}
+  .imgbox .ic{font-size:28px;margin-bottom:6px;} .imgbox small{display:block;color:var(--ink-mid);font-weight:500;font-size:11.5px;margin-top:4px;}
+  /* flow */
+  .flow{display:flex;align-items:stretch;gap:0;}
+  .flow .step{flex:1;background:var(--bg);border:1.5px solid var(--line);border-top:4px solid var(--brand);border-radius:10px;padding:13px 9px;text-align:center;}
+  .flow .step .t{font-family:var(--head);font-weight:900;font-size:14px;color:var(--ink);margin-bottom:4px;}
+  .flow .step .d{font-size:11px;color:var(--ink-mid);line-height:1.4;}
+  .flow .arrow{display:flex;align-items:center;color:var(--accent);font-size:20px;font-weight:900;padding:0 4px;}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}
+  .stat{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:18px;text-align:center;}
+  .stat .n{font-family:var(--head);font-size:36px;font-weight:900;color:var(--brand-deep);line-height:1;} .stat .n small{font-size:16px;}
+  .stat .u{font-size:12px;color:var(--ink-sub);margin-top:4px;} .stat .l{font-size:13px;font-weight:700;color:var(--ink);margin-top:6px;}
+  /* cards */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}
+  .cards .c{background:var(--bg);border:1.5px solid var(--line);border-radius:13px;padding:18px 15px;text-align:center;}
+  .cards .c.accent{border-color:var(--brand);border-width:2px;background:var(--paper);}
+  .cards .c .pin{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--ink);font-family:var(--head);font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;box-shadow:0 2px 0 var(--accent-deep);}
+  .cards .c h3{font-family:var(--head);font-weight:900;font-size:16px;color:var(--ink);margin-bottom:6px;} .cards .c p{font-size:13px;color:var(--ink-mid);line-height:1.55;}
+  .cards .c .mark{font-size:11px;font-weight:700;color:var(--brand-deep);margin-top:7px;}
+  /* before/after */
+  .ba{display:flex;align-items:stretch;gap:14px;}
+  .ba .panel{flex:1;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:18px;}
+  .ba .panel.after{border-color:var(--brand);border-width:2px;background:var(--paper);}
+  .ba .panel .tag{font-family:var(--head);font-weight:900;font-size:12px;border-radius:999px;padding:3px 11px;display:inline-block;margin-bottom:9px;}
+  .ba .panel.before .tag{background:var(--line);color:var(--ink-mid);} .ba .panel.after .tag{background:var(--brand);color:#fff;}
+  .ba .panel ul{list-style:none;} .ba .panel li{font-size:14px;color:var(--ink);padding:5px 0 5px 20px;position:relative;}
+  .ba .panel.before li::before{content:'×';position:absolute;left:0;color:var(--ink-sub);font-weight:900;}
+  .ba .panel.after li::before{content:'○';position:absolute;left:0;color:var(--brand);font-weight:900;}
+  .ba .mid{display:flex;align-items:center;color:var(--accent);font-size:26px;font-weight:900;}
+  /* table */
+  table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px;}
+  table.cmp th,table.cmp td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);}
+  table.cmp thead th{background:var(--ink);color:#fff;font-family:var(--head);font-weight:700;}
+  table.cmp thead th:first-child{background:var(--brand-deep);}
+  table.cmp tbody tr:last-child td{border-bottom:none;} table.cmp td:first-child{font-weight:700;}
+  table.cmp .yes{color:var(--brand-deep);font-weight:900;} table.cmp .no{color:var(--ink-sub);}
+  /* price */
+  .price{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}
+  .price .p{background:var(--bg);border:1.5px solid var(--line);border-radius:13px;padding:18px 15px;text-align:center;}
+  .price .p.best{border:2px solid var(--accent);position:relative;background:var(--paper);}
+  .price .p.best::before{content:'人気';position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--ink);font-family:var(--head);font-weight:900;font-size:11px;border-radius:999px;padding:2px 12px;}
+  .price .p .name{font-family:var(--head);font-weight:900;font-size:15px;color:var(--ink);}
+  .price .p .amt{font-family:var(--head);font-size:28px;font-weight:900;color:var(--brand-deep);margin:6px 0;} .price .p .amt small{font-size:12px;color:var(--ink-sub);}
+  .price .p ul{list-style:none;text-align:left;margin-top:8px;} .price .p li{font-size:12px;color:var(--ink-mid);padding:4px 0 4px 18px;position:relative;}
+  .price .p li::before{content:'✔';position:absolute;left:0;color:var(--brand);}
+  /* feature grid */
+  .feat{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;}
+  .feat .f{background:var(--bg);border:1.5px solid var(--line);border-radius:11px;padding:13px;text-align:center;}
+  .feat .f .ic{width:34px;height:34px;border-radius:9px;background:var(--brand-soft);color:var(--brand-deep);font-family:var(--head);font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 7px;}
+  .feat .f b{font-size:13px;color:var(--ink);display:block;} .feat .f span{font-size:11px;color:var(--ink-mid);}
+  /* map */
+  .map{list-style:none;} .map li{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:var(--ink);padding:11px 14px;margin-bottom:9px;background:var(--bg);border:1.5px solid var(--line);border-left:4px solid var(--brand);border-radius:11px;}
+  .map li .q{flex:1;} .map li .ar{color:var(--accent);font-weight:900;} .map li .a{flex:1.3;color:var(--brand-deep);font-weight:700;}
+  /* steps */
+  .steps{list-style:none;} .steps li{font-size:15px;font-weight:600;color:var(--ink);padding:11px 14px 11px 50px;position:relative;margin-bottom:9px;background:var(--bg);border:1.5px solid var(--line);border-left:4px solid var(--brand);border-radius:11px;}
+  .steps li .n{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:27px;height:27px;background:var(--accent);color:var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-weight:900;font-size:13px;box-shadow:0 2px 0 var(--accent-deep);}
+  /* prompt */
+  .prompt{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--ink);color:#ECECEA;border-radius:10px;padding:14px 16px;line-height:1.65;margin-top:10px;}
+  .prompt .c{color:var(--accent);} .prompt .cm{color:var(--ink-sub);}
+  /* cycle */
+  .cycle{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;}
+  .cycle .node{width:120px;height:120px;border-radius:50%;background:var(--brand-soft);border:2px solid var(--brand);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;}
+  .cycle .node b{font-family:var(--head);font-size:14px;color:var(--brand-deep);} .cycle .node span{font-size:10.5px;color:var(--ink-mid);}
+  .cycle .ar{color:var(--accent);font-size:22px;font-weight:900;}
+  /* faq */
+  .faq .qa{background:var(--bg);border:1.5px solid var(--line);border-radius:11px;padding:13px 16px;margin-bottom:9px;}
+  .faq .qa .q{font-family:var(--head);font-weight:900;font-size:15px;color:var(--brand-deep);} .faq .qa .q::before{content:'Q. ';color:var(--accent-deep);}
+  .faq .qa .a{font-size:14px;color:var(--ink-mid);margin-top:4px;} .faq .qa .a::before{content:'A. ';color:var(--ink);font-weight:700;}
+  /* timeline */
+  .timeline .row{display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);}
+  .timeline .tbadge{flex-shrink:0;background:var(--brand);color:#fff;font-family:var(--head);font-weight:900;border-radius:7px;padding:5px 12px;font-size:13px;min-width:84px;text-align:center;}
+  .timeline .row b{font-family:var(--head);font-size:15px;color:var(--ink);} .timeline .row p{font-size:13px;color:var(--ink-mid);margin-top:2px;}
+  /* note box */
+  .box{background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:12px;padding:18px 20px;}
+  .box h3{font-family:var(--head);font-weight:900;color:var(--accent-deep);font-size:16px;margin-bottom:8px;}
+  .box ul{margin-left:18px;font-size:14px;color:var(--ink);} .box li{margin-bottom:5px;}
+  /* footer */
+  footer{background:var(--ink);color:#EBEBE7;padding:36px 52px;}
+  footer .frow{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;}
+  footer .lg{display:flex;align-items:center;gap:11px;} footer .lg img{width:44px;height:44px;border-radius:50%;}
+  footer .lg b{font-family:var(--head);font-weight:900;color:#fff;font-size:15px;} footer .lg b small{display:block;font-size:11px;color:#9C9C96;font-weight:500;}
+  footer .cta{background:var(--accent);color:var(--ink);border-radius:999px;padding:11px 24px;font-family:var(--head);font-weight:900;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:7px;}
+  footer .src{font-size:12px;color:#9C9C96;margin-top:16px;line-height:1.8;} footer .src a{color:var(--accent);text-decoration:none;}
+  .secsub{font-family:var(--head);font-weight:900;font-size:15px;color:var(--ink);margin:18px 0 10px;}
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <div class="hero">
+    <span class="coin"></span>
+    <div class="chan"><img src="assets/claudecode-dog.jpg" alt="ClaudeCodeチャンネル"><b>ClaudeCodeチャンネル<small>Claude Code を学ぶ</small></b></div>
+    <div class="eyebrow">ONE-PAGE GUIDE</div>
+    <h1><span class="hl">/loop</span> で回す<br>Instagram・Threads 自動運用</h1>
+    <p class="sub">“プロンプトを打つ”から“ループを書く”へ。ゴールと検証を決めて、Threads・Instagram の投稿〜返信〜分析を半自動で回すための、全体像・比較・使い方・健全運用を1ページに。</p>
+    <div class="meta"><span class="k">2026年版</span><span>初心者向け</span><span>所要10分</span><span>図解・比較表つき</span><span>出典つき</span></div>
+  </div>
+
+  <div class="tocbar">
+    <a href="#s1">① /loopとは／全体像</a><a href="#s2">② なぜ今</a><a href="#s3">③ 3本柱</a><a href="#s4">④ 比較・使い分け</a>
+    <a href="#s5">⑤ 料金・できること</a><a href="#s6">⑥ 使い方</a><a href="#s7">⑦ 事例・サイクル</a><a href="#s8">⑧ 健全運用・FAQ</a>
+  </div>
+
+  <!-- TL;DR -->
+  <section>
+    <div class="sec-h"><div class="no">!</div><h2>まず3行で</h2></div>
+    <div class="tldr">
+      <div class="t"><div class="k">POINT 1</div><p>「プロンプトを打つ」から「ループを書く」へ。ゴールと検証を先に決める</p></div>
+      <div class="t"><div class="k">POINT 2</div><p>Threads も Instagram も公式APIが手足。/loop で投稿〜返信〜分析を回せる</p></div>
+      <div class="t"><div class="k">POINT 3</div><p>全自動でなく「半自動＋人の承認」。公開・課金・DMの手前で必ず止める</p></div>
+    </div>
+    <div class="secsub">こんな悩み、ありませんか？</div>
+    <ul class="bullets"><li>Threads・Instagramの毎日投稿、ネタ出しから作成まで手が回らない</li><li>コメントやリプの返信が追いつかず放置になりがち</li><li>「自動化」したいが、規約違反やBANが怖くて踏み出せない</li></ul>
+  </section>
+
+  <!-- 1 /loopとは + 全体像 -->
+  <section id="s1">
+    <div class="sec-h"><div class="no">1</div><h2>/loopとは？／全体像</h2></div>
+    <div class="row2">
+      <div><p class="body">/loop は、ひとことで言うと <span class="hl">「ゴールに着くまで Claude を何度も走らせ続ける仕組み」</span>。AI が「できたか？」を自分で確かめ、できてなければもう一周します。間隔を省くと“自走モード”になり、終わったらループ自体を畳むので、SNSの「下書きまで作って止まる」に最適です。</p>
+        <p class="note">Claude Code を作った Boris Cherny 氏も「私の仕事はループを書くことだ」と公言（✅ The New Stack）。</p></div>
+      <div style="background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:18px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:center;">
+          <span style="background:var(--brand-soft);border:1.5px solid var(--brand);color:var(--brand-deep);font-weight:900;border-radius:8px;padding:7px 11px;font-size:13px;">ゴール</span>
+          <span style="color:var(--accent);font-weight:900;">→</span>
+          <span style="background:var(--paper);border:1.5px solid var(--line);color:var(--ink);font-weight:700;border-radius:8px;padding:7px 11px;font-size:13px;">実行</span>
+          <span style="color:var(--accent);font-weight:900;">→</span>
+          <span style="background:var(--paper);border:1.5px solid var(--line);color:var(--ink);font-weight:700;border-radius:8px;padding:7px 11px;font-size:13px;">検証</span>
+          <span style="color:var(--accent);font-weight:900;">→</span>
+          <span style="background:var(--paper);border:1.5px solid var(--line);color:var(--ink);font-weight:700;border-radius:8px;padding:7px 11px;font-size:13px;">修正</span>
+        </div>
+        <div style="color:var(--brand-deep);font-weight:900;font-size:14px;">↻ ゴール達成まで自動で戻る</div>
+        <div style="font-size:12px;color:var(--ink-mid);">達成したら → ループ終了</div>
+      </div>
+    </div>
+    <div class="secsub">運用の流れ（3層を1ループに）</div>
+    <div class="flow">
+      <div class="step"><div class="t">① 頭脳 /loop</div><div class="d">台本・投稿文を生成</div></div><div class="arrow">→</div>
+      <div class="step"><div class="t">② 素材工場</div><div class="d">動画・画像を生成</div></div><div class="arrow">→</div>
+      <div class="step"><div class="t">③ 手足 公式API</div><div class="d">下書き→公開</div></div><div class="arrow">→</div>
+      <div class="step"><div class="t">④ 分析→次周</div><div class="d">インサイトで改善</div></div>
+    </div>
+  </section>
+
+  <!-- 2 なぜ今 -->
+  <section id="s2">
+    <div class="sec-h"><div class="no">2</div><h2>なぜ今ループ運用なのか</h2></div>
+    <div class="cards">
+      <div class="c"><div class="pin">✓</div><h3>Threads</h3><p>公式APIで投稿・返信管理・インサイトまで正規サポート</p><p class="mark">✅ 公式確認済み</p></div>
+      <div class="c accent"><div class="pin">✓</div><h3>Instagram</h3><p>プロアカ＋Graph APIでリール/ストーリー公開・コメント・DM</p><p class="mark">✅ 公式確認済み</p></div>
+      <div class="c"><div class="pin">↻</div><h3>SNS運用</h3><p>同じ型を毎日・複数媒体で繰り返す＝ループが最も得意な形</p><p class="mark">🔶 運用の性質</p></div>
+    </div>
+    <p class="note" style="margin-top:10px;">「決まった工程を、終わりを決めて繰り返す」——だからループと噛み合う。</p>
+  </section>
+
+  <!-- 3 3本柱 -->
+  <section id="s3">
+    <div class="sec-h"><div class="no">3</div><h2>ループ運用の3本柱</h2></div>
+    <div class="cards">
+      <div class="c"><div class="pin">1</div><h3>ゴール×検証で自走</h3><p>何を作って終わりか＋どう確かめるかを先に書く</p><p class="mark">設計の核</p></div>
+      <div class="c accent"><div class="pin">2</div><h3>公式APIが手足</h3><p>Threads/IGの公式APIをMCP経由で操作</p><p class="mark">✅ 正規ルート</p></div>
+      <div class="c"><div class="pin">3</div><h3>半自動＋人の承認</h3><p>公開・課金・DMの手前で必ず止める</p><p class="mark">健全運用</p></div>
+    </div>
+    <div class="secsub">手打ち運用 → ループ運用</div>
+    <div class="ba">
+      <div class="panel before"><span class="tag">Before</span><ul><li>毎回プロンプトを打ち直す</li><li>媒体ごとに手作業で投稿</li><li>返信・分析が後回しに</li></ul></div>
+      <div class="mid">→</div>
+      <div class="panel after"><span class="tag">After</span><ul><li>ゴールと検証を1回書くだけ</li><li>生成〜下書きを自走で回す</li><li>分析→翌日の改善案も自動</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 4 比較・使い分け -->
+  <section id="s4">
+    <div class="sec-h"><div class="no">4</div><h2>運用スタイルとコマンドの使い分け</h2></div>
+    <div class="secsub">3つの運用スタイル</div>
+    <table class="cmp"><thead><tr><th>観点</th><th>/loop 半自動</th><th>手打ち運用</th><th>全自動放置</th></tr></thead>
+      <tbody><tr><td>手間</td><td class="yes">少ない</td><td class="no">多い</td><td class="yes">ほぼ0</td></tr>
+      <tr><td>品質の安定</td><td class="yes">検証で担保</td><td>人しだい</td><td class="no">荒れやすい</td></tr>
+      <tr><td>BAN・規約リスク</td><td class="yes">低い</td><td class="yes">低い</td><td class="no">高い</td></tr>
+      <tr><td>事故の止めやすさ</td><td class="yes">承認で止まる</td><td class="yes">止まる</td><td class="no">止まらない</td></tr></tbody></table>
+    <div class="secsub">自動化コマンドの使い分け</div>
+    <table class="cmp"><thead><tr><th>仕組み</th><th>得意なこと</th><th>SNSでの使い所</th></tr></thead>
+      <tbody><tr><td>/loop</td><td class="yes">反復・検証しながら回す</td><td>下書き量産・夜間バッチ</td></tr>
+      <tr><td>/goal</td><td class="yes">1ゴール到達まで自走</td><td>連投1セットを仕上げる</td></tr>
+      <tr><td>Routines</td><td>クラウドで定期（最小1h）</td><td>毎朝9時のネタ出し</td></tr>
+      <tr><td>Dynamic Workflows</td><td>役割を分け並列編成</td><td>媒体横断の大量生成 🔶</td></tr></tbody></table>
+    <p class="note">まずは /loop で十分。規模が大きくなったら上の段へ。</p>
+  </section>
+
+  <!-- 5 料金・できること -->
+  <section id="s5">
+    <div class="sec-h"><div class="no">5</div><h2>素材ツールの料金とできること</h2></div>
+    <div class="price">
+      <div class="p"><div class="name">HeyGen</div><div class="amt">$0<small>〜</small></div><ul><li>Free / Creator $29</li><li>Pro $49 / Business $149</li><li>アバター動画 ✅</li></ul></div>
+      <div class="p best"><div class="name">Pika</div><div class="amt">$0<small>〜</small></div><ul><li>Standard $8 / Pro $28</li><li>短尺＋エフェクト ✅</li><li>冒頭3秒フック向き</li></ul></div>
+      <div class="p"><div class="name">Runway</div><div class="amt">$0<small>〜</small></div><ul><li>Standard $12 / Pro $28</li><li>現行は Gen-4.5 🔶</li><li>シネマティック映像</li></ul></div>
+    </div>
+    <p class="note" style="margin-top:8px;">価格は公式 pricing 由来（✅）。Higgsfield 等は価格未確認のため未掲載（⚠️）。ストーリー画像は gpt-image-1（✅）。</p>
+    <div class="secsub">ループで回せる作業</div>
+    <div class="feat">
+      <div class="f"><div class="ic">T</div><b>Threads投稿</b><span>2ステップ公開</span></div><div class="f"><div class="ic">↩</div><b>返信管理</b><span>承認制リプ</span></div>
+      <div class="f"><div class="ic">📈</div><b>インサイト</b><span>伸びた型抽出</span></div><div class="f"><div class="ic">▷</div><b>リール</b><span>素材→公開</span></div>
+      <div class="f"><div class="ic">◎</div><b>ストーリー</b><span>画像→公開</span></div><div class="f"><div class="ic">✉</div><b>コメント→DM</b><span>条件付き配布</span></div>
+      <div class="f"><div class="ic">🎬</div><b>素材生成</b><span>動画・画像</span></div><div class="f"><div class="ic">📊</div><b>分析レポート</b><span>翌日の改善案</span></div>
+    </div>
+  </section>
+
+  <!-- 6 使い方 -->
+  <section id="s6">
+    <div class="sec-h"><div class="no">6</div><h2>使い方（初心者基準）</h2></div>
+    <div class="flow">
+      <div class="step"><div class="t">① 1媒体選ぶ</div><div class="d">下書きのThreads</div></div><div class="arrow">→</div>
+      <div class="step"><div class="t">② ゴール×検証</div><div class="d">/loopに書き写す</div></div><div class="arrow">→</div>
+      <div class="step"><div class="t">③ 1週間回す</div><div class="d">memoryに蓄積</div></div><div class="arrow">→</div>
+      <div class="step"><div class="t">④ 媒体を足す</div><div class="d">2媒体目へ</div></div>
+    </div>
+    <div class="secsub">こんな悩み → こう頼むだけ</div>
+    <ul class="map">
+      <li><span class="q">「Threadsのネタが浮かばない」</span><span class="ar">→</span><span class="a">伸びた投稿の共通点3つ→投稿案5本を下書き保存</span></li>
+      <li><span class="q">「返信が追いつかない」</span><span class="ar">→</span><span class="a">コメント取得→返信案。送信は私がOKした分だけ</span></li>
+      <li><span class="q">「数字を見るのが苦手」</span><span class="ar">→</span><span class="a">先週のインサイト→良い点・悪い点・来週やること</span></li>
+    </ul>
+    <div class="secsub">そのまま使える /loop プロンプト</div>
+    <div class="prompt"><span class="cm"># Threads 自走（リサーチ込み・下書きまで）</span><br><span class="c">/loop</span> 直近インサイトを取得して views上位5投稿の「型」を分析。その型で新規案を5本（各500字以内）作り _drafts/ に保存。誇張表現は使わない。5本そろったら<span class="c">公開せず停止</span>。</div>
+    <div class="secsub">実践ステップ</div>
+    <ul class="steps">
+      <li><span class="n">1</span>1媒体だけ選ぶ（下書きで完結するThreads/note）</li>
+      <li><span class="n">2</span>ゴール・検証シートを /loop に書き写す</li>
+      <li><span class="n">3</span>うまくいったやり方を memory に「型」として保存</li>
+      <li><span class="n">4</span>型を増やし、公開だけ人が承認する形に広げる</li>
+    </ul>
+  </section>
+
+  <!-- 7 事例・サイクル -->
+  <section id="s7">
+    <div class="sec-h"><div class="no">7</div><h2>ユースケースと活用サイクル</h2></div>
+    <div class="cards">
+      <div class="c"><div class="pin">T</div><h3>Threads</h3><p>インサイト→伸びた型→案5本→下書き保存。返信は承認制。</p></div>
+      <div class="c"><div class="pin">IG</div><h3>Instagram</h3><p>素材生成→Graph APIで公開→コメント→DM→LINE導線。</p></div>
+      <div class="c"><div class="pin">∞</div><h3>全媒体</h3><p>動画1本の文字起こしからX/note/Tips/Threads/IGの下書きを一括。</p></div>
+    </div>
+    <div class="secsub">回るほど強くなるサイクル</div>
+    <div class="cycle">
+      <div class="node"><b>① 作る</b><span>/loopで下書き</span></div><span class="ar">→</span>
+      <div class="node"><b>② 届ける</b><span>承認して公開</span></div><span class="ar">→</span>
+      <div class="node"><b>③ 分析</b><span>インサイトで型</span></div><span class="ar">↻</span>
+      <div class="node"><b>④ 記憶</b><span>memoryに蓄積</span></div>
+    </div>
+    <div class="secsub">もう一歩：仕組みで止める（開発者向け）</div>
+    <ul class="checks"><li>permissions は deny→ask→allow 順でランタイムが強制 ✅</li><li>投稿系MCPは ask、PreToolUseフックで公開直前に人間確認を注入 ✅</li><li>Subagentで権限分離（投稿権限はドラフト担当に渡さない）／Skillで定型化</li></ul>
+  </section>
+
+  <!-- 8 健全運用・FAQ -->
+  <section id="s8">
+    <div class="sec-h"><div class="no">8</div><h2>健全運用・FAQ</h2></div>
+    <div class="faq">
+      <div class="qa"><div class="q">完全に放置で回せますか？</div><div class="a">公開・DMは人の承認制が健全。生成・下書きまでが自動の範囲です</div></div>
+      <div class="qa"><div class="q">自動投稿でBANされませんか？</div><div class="a">公式APIのレート上限内なら正規。自動フォロー/いいね・スクレイピングは禁止で危険</div></div>
+      <div class="qa"><div class="q">レート上限は？</div><div class="a">Threads 250件/日・IG 公開〜100件/日（🔶 流動的。content_publishing_limitで確認）</div></div>
+    </div>
+    <div class="secsub">これからの流れ</div>
+    <div class="timeline">
+      <div class="row"><span class="tbadge">今</span><div><b>1媒体で下書きだけ</b><p>Threads/noteを公開せず /loop で回す</p></div></div>
+      <div class="row"><span class="tbadge">1週間</span><div><b>型を memory に貯める</b><p>修正指示を feedback として蓄積</p></div></div>
+      <div class="row"><span class="tbadge">1か月</span><div><b>権限で公開を承認制に</b><p>settings.json / フックで手前を固める</p></div></div>
+    </div>
+    <div class="secsub">健全運用とToS</div>
+    <div class="box"><h3>✅ やっていい / ❌ ダメ・⚠️ グレー</h3>
+      <ul><li>✅ 公式APIでの投稿・返信管理／24時間枠内のDM自動応答／半自動＋人の最終承認</li>
+      <li>❌ 自動フォロー・自動いいね・非公式スクレイピング／エンゲージメント水増し・bot大量配信</li>
+      <li>⚠️ フォロー必須の特典配布はグレー領域。規約原文の逐語は未取得＝最新の規約を公式で確認</li></ul></div>
+  </section>
+
+  <footer>
+    <div class="frow">
+      <div class="lg"><img src="assets/claudecode-dog.jpg" alt="ClaudeCodeチャンネル"><b>ClaudeCodeチャンネル<small>Claude Code を学ぶ</small></b></div>
+      <a class="cta" href="https://github.com/fuuuuuuma/loop-instagram-threads-automation-ja">全文・スライドを見る（GitHub）</a>
+    </div>
+    <p class="src">出典：Claude Code Docs <a href="https://code.claude.com/docs/en/scheduled-tasks">code.claude.com/docs</a> ／ ループエンジニアリング <a href="https://thenewstack.io/loop-engineering/">The New Stack</a> ／ Meta developers（Threads・Instagram）<br>
+      ※ 本資料は非公式まとめ。仕様・価格・規約は変わります。実行前に必ず公式の最新情報をご確認ください。</p>
+  </footer>
+</div>
+</body>
+</html>
